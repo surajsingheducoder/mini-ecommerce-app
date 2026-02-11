@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:miniecommerce/controller/search_provider.dart';
 import '../models/product_model.dart';
 import '../services/api_service.dart';
+import 'package:provider/provider.dart';
+
 
 class DashboardProvider extends ChangeNotifier {
 
@@ -26,12 +29,14 @@ class DashboardProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> loadAllProducts() async {
+  Future<void> loadAllProducts(BuildContext context) async {
 
     isLoadingProducts = true;
     notifyListeners();
 
     products = await _api.getAllProducts();
+
+    context.read<SearchProvider>().setProducts(products);
 
     selectedCategory = "all";
 

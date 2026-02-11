@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:miniecommerce/core/widgets/cart_budge_icon.dart';
 import 'package:provider/provider.dart';
 import 'package:miniecommerce/view/bottom_navigation_bar/dashboard_screen.dart';
 import 'package:miniecommerce/view/bottom_navigation_bar/favorite_list_screen.dart';
@@ -32,11 +33,11 @@ class BottomNavigationBarScreen extends StatelessWidget {
         unselectedItemColor: Colors.grey,
         currentIndex: navProvider.currentIndex,
 
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: ""),
-          BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: ""),
-          BottomNavigationBarItem(icon: Icon(Icons.favorite), label: ""),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: ""),
+        items: [
+          const BottomNavigationBarItem(icon: Icon(Icons.home), label: ""),
+          const BottomNavigationBarItem(icon: CartBadgeIcon(), label: ""),
+          const BottomNavigationBarItem(icon: Icon(Icons.favorite), label: ""),
+          const BottomNavigationBarItem(icon: Icon(Icons.person), label: ""),
         ],
 
         onTap: (index) {

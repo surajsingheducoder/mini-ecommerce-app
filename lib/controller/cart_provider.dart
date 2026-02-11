@@ -6,6 +6,9 @@ class CartProvider extends ChangeNotifier {
   final List<CartModel> _cartItems = [];
   List<CartModel> get cartItems => _cartItems;
 
+
+  int get cartCount => _cartItems.length;
+
   void addToCart(CartModel item) {
     int index = _cartItems.indexWhere((element) => element.id == item.id);
 
@@ -16,6 +19,11 @@ class CartProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  bool isInCart(int productId) {
+    return _cartItems.any((item) => item.id == productId);
+  }
+
 
 
   void removeItem(int id) {

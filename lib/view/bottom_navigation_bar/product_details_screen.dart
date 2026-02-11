@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../controller/bottomnav_provider.dart';
 import '../../controller/cart_provider.dart';
 import '../../controller/product_details_provider.dart';
 import '../../models/cart_model.dart';
@@ -22,6 +23,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
   late TabController tabController;
 
+
   @override
   void initState() {
     super.initState();
@@ -38,7 +40,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   Widget build(BuildContext context) {
 
     final provider = Provider.of<ProductDetailsProvider>(context);
-    final cart = Provider.of<CartProvider>(context, listen: false);
+    final cart = Provider.of<CartProvider>(context);
 
     if (provider.isLoading || provider.product == null) {
       return const ProductDetailsShimmer();
@@ -222,7 +224,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     ),
                   ),
 
-
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
@@ -232,66 +233,88 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
                     child: Row(
                       children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: Colors.grey),
+
+                        if (!cart.isInCart(product["id"]))
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: Colors.grey),
+                            ),
+                            child: Row(
+                              children: [
+
+                                IconButton(
+                                  icon: const Icon(Icons.remove, color: Colors.white),
+                                  onPressed: provider.decreaseQty,
+                                ),
+
+                                Text(
+                                  provider.quantity.toString(),
+                                  style: const TextStyle(color: Colors.white),
+                                ),
+
+                                IconButton(
+                                  icon: const Icon(Icons.add, color: Colors.white),
+                                  onPressed: provider.increaseQty,
+                                ),
+                              ],
+                            ),
                           ),
-                          child: Row(
-                            children: [
 
-                              IconButton(
-                                icon: const Icon(Icons.remove,
-                                    color: Colors.white),
-                                onPressed: provider.decreaseQty,
-                              ),
-
-                              Text(provider.quantity.toString(),
-                                  style: const TextStyle(
-                                      color: Colors.white)),
-
-                              IconButton(
-                                icon: const Icon(Icons.add,
-                                    color: Colors.white),
-                                onPressed: provider.increaseQty,
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(width: 20),
+                        if (!cart.isInCart(product["id"]))
+                          const SizedBox(width: 20),
 
                         Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.orange,
+                          child: Consumer<CartProvider>(
+                            builder: (context, cartProvider, child) {
+                              bool isAdded = cartProvider.isInCart(product["id"]);
+
+                              return ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.orange,
                                   padding: const EdgeInsets.symmetric(vertical: 14),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(30),),),
-                            onPressed: () {
+                                    borderRadius: BorderRadius.circular(30),
+                                  ),
+                                ),
 
-                              cart.addToCart(
-                                CartModel(
-                                  id: product["id"],
-                                  title: product["title"],
-                                  image: product["image"],
-                                  price: product["price"].toDouble(),
-                                  category: product["category"],
-                                  quantity: provider.quantity,
+                                onPressed: () {
+                                  if (isAdded) {
+                                    context.read<BottomNavProvider>().changeIndex(1);
+                                    Navigator.popUntil(context, (route) => route.isFirst);
+                                    return;
+                                  }
+
+                                  cartProvider.addToCart(
+                                    CartModel(
+                                      id: product["id"],
+                                      title: product["title"],
+                                      image: product["image"],
+                                      price: product["price"].toDouble(),
+                                      category: product["category"],
+                                      quantity: provider.quantity,
+                                    ),
+                                  );
+
+                                showFlipkartSnackBar(context);
+
+                                },
+
+                                child: Text(
+                                  isAdded ? "Go To Cart" : "Add To Cart",
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               );
-
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text("Added to cart")),
-                              );
                             },
-                            child: const Text("Add To Cart", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),),
                           ),
                         ),
                       ],
                     ),
                   )
+
                 ],
               ),
             ),
@@ -300,4 +323,38 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
       ),
     );
   }
+
+  void showFlipkartSnackBar(BuildContext context) {
+
+    final messenger = ScaffoldMessenger.of(context);
+
+    messenger.hideCurrentSnackBar();
+
+    messenger.showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        elevation: 6,
+        margin: const EdgeInsets.only(
+          left: 16,
+          right: 16,
+          bottom: 20,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        content: const Row(
+          children: [
+            Icon(Icons.check_circle, color: Colors.green),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text("Item added to cart"),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:miniecommerce/controller/dashboard_provider.dart';
+import 'package:miniecommerce/controller/search_provider.dart';
 import 'package:miniecommerce/view/bottom_navigation_bar/bottom_navigation.dart';
 import 'package:miniecommerce/view/bottom_navigation_bar/dashboard_screen.dart';
 import 'package:miniecommerce/view/bottom_navigation_bar/profile_screen.dart';
@@ -22,8 +23,8 @@ void main(){
             ChangeNotifierProvider(create: (_) => DashboardProvider()),
             ChangeNotifierProvider(create: (_) => CartProvider()),
             ChangeNotifierProvider(create: (_) => InternetProvider()),
-            ChangeNotifierProvider(create: (_) => ProductDetailsProvider(),
-            ),
+            ChangeNotifierProvider(create: (_) => ProductDetailsProvider()),
+            ChangeNotifierProvider(create: (_) => SearchProvider()),
           ],
           child: MyApp()),
   );
@@ -51,7 +52,7 @@ class MyApp extends StatelessWidget {
         '/login': (_) => LoginScreen(),
         '/bottom navigation': (_) => BottomNavigationBarScreen(),
         '/dashboard': (_) => DashboardScreen(),
-        '/product cart': (_) => ProductCartScreen(),
+        '/cart': (_) => ProductCartScreen(),
         '/profile': (_) => ProfileScreen(),
       },
     );
